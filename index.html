@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snus Empire — Какой ты снюс?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Russo+One&family=Exo+2:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --beige: #ede0c4;
+      --beige-dark: #d9c9a8;
+      --black: #111111;
+      --white: #fdf8f0;
+      --accent: #111111;
+    }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background-color: var(--beige);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ===== BACKGROUND WATERMARK ===== */
+    .bg-logo {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(800px, 120vw);
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    .container {
+      max-width: 620px;
+      width: 100%;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      background: var(--black);
+      color: var(--beige);
+      font-family: 'Russo One', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      font-family: 'Rubik Dirt', cursive;
+      font-size: clamp(3rem, 12vw, 6rem);
+      color: var(--black);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      /* Drip shadow */
+      text-shadow:
+        3px 3px 0 #00000022,
+        0 6px 0 #00000011;
+      -webkit-text-stroke: 1px var(--black);
+    }
+
+    .header h1 span {
+      display: block;
+      font-size: 0.65em;
+    }
+
+    .header-sub {
+      margin-top: 12px;
+      font-family: 'Russo One', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #666;
+    }
+
+    /* ===== PROGRESS ===== */
+    .progress-wrap { margin-bottom: 18px; }
+
+    .question-counter {
+      font-family: 'Russo One', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      color: var(--black);
+      text-align: center;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .progress-bar {
+      background: var(--beige-dark);
+      border: 2px solid var(--black);
+      height: 10px;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--black);
+      transition: width 0.4s cubic-bezier(.68,-.55,.27,1.55);
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--white);
+      border: 3px solid var(--black);
+      padding: 28px 26px 24px;
+      position: relative;
+      /* Double border effect */
+      box-shadow: 5px 5px 0 var(--black);
+    }
+
+    /* Corner drip decoration */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: 18px;
+      width: 3px;
+      height: 22px;
+      background: var(--black);
+      border-radius: 0 0 4px 4px;
+    }
+    .card::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: 30px;
+      width: 3px;
+      height: 14px;
+      background: var(--black);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .question-text {
+      font-family: 'Russo One', sans-serif;
+      font-size: clamp(1rem, 3.5vw, 1.2rem);
+      color: var(--black);
+      margin-bottom: 20px;
+      line-height: 1.5;
+      border-left: 4px solid var(--black);
+      padding-left: 14px;
+    }
+
+    /* ===== OPTIONS ===== */
+    .options { display: flex; flex-direction: column; gap: 9px; }
+
+    .option {
+      background: var(--beige);
+      border: 2px solid var(--black);
+      padding: 13px 16px;
+      cursor: pointer;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--black);
+      transition: all 0.15s ease;
+      text-align: left;
+      position: relative;
+    }
+
+    .option::before {
+      content: '▸';
+      margin-right: 8px;
+      opacity: 0.4;
+      transition: opacity 0.15s;
+    }
+
+    .option:hover {
+      background: var(--black);
+      color: var(--beige);
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 #00000044;
+    }
+    .option:hover::before { opacity: 1; }
+
+    .option.selected {
+      background: var(--black);
+      color: var(--beige);
+      box-shadow: 4px 4px 0 #00000044;
+    }
+    .option.selected::before { opacity: 1; }
+
+    /* ===== BUTTON ===== */
+    .btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 15px;
+      border: 3px solid var(--black);
+      background: var(--black);
+      color: var(--beige);
+      font-family: 'Rubik Dirt', cursive;
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 4px 4px 0 #00000055;
+    }
+
+    .btn:disabled {
+      background: var(--beige-dark);
+      color: #aaa;
+      border-color: #aaa;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .btn:not(:disabled):hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #00000077;
+    }
+    .btn:not(:disabled):active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #00000055;
+    }
+
+    /* ===== RESULT ===== */
+    .result { display: none; }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .result-label {
+      font-family: 'Russo One', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    .result-headline {
+      font-family: 'Rubik Dirt', cursive;
+      font-size: clamp(1.8rem, 7vw, 3.2rem);
+      color: var(--black);
+      line-height: 1;
+      -webkit-text-stroke: 1px var(--black);
+    }
+
+    /* Can image */
+    .result-can-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+      position: relative;
+    }
+
+    .result-can-img {
+      width: 200px;
+      height: 200px;
+      object-fit: contain;
+      filter: drop-shadow(6px 8px 0px rgba(0,0,0,0.25));
+      animation: canPop 0.6s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes canPop {
+      0% { transform: scale(0.4) rotate(-20deg); opacity: 0; }
+      65% { transform: scale(1.1) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* Strength badge */
+    .strength-badge {
+      position: absolute;
+      top: 0;
+      right: calc(50% - 120px);
+      background: var(--black);
+      color: var(--beige);
+      font-family: 'Rubik Dirt', cursive;
+      font-size: 1rem;
+      padding: 4px 10px;
+      transform: rotate(6deg);
+    }
+
+    .result-product-name {
+      font-family: 'Rubik Dirt', cursive;
+      font-size: clamp(1.3rem, 5vw, 2rem);
+      color: var(--black);
+      text-align: center;
+      margin-bottom: 4px;
+      line-height: 1.1;
+    }
+
+    .result-flavor {
+      text-align: center;
+      font-family: 'Russo One', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #777;
+      margin-bottom: 18px;
+    }
+
+    .result-divider {
+      border: none;
+      border-top: 2px solid var(--black);
+      margin: 16px 0;
+    }
+
+    .result-desc {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.97rem;
+      font-weight: 600;
+      color: #333;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .result-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .tag {
+      background: var(--black);
+      color: var(--beige);
+      font-family: 'Russo One', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+    }
+
+    .result-cta {
+      display: block;
+      background: var(--black);
+      border: 3px solid var(--black);
+      color: var(--beige);
+      font-family: 'Russo One', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-align: center;
+      padding: 15px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 4px 4px 0 #00000055;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .result-cta:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #00000077;
+    }
+    .result-cta:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #00000055;
+    }
+
+    .restart-btn {
+      background: var(--beige);
+      border-color: #999;
+      color: #666;
+      box-shadow: none;
+      font-size: 1rem;
+    }
+    .restart-btn:not(:disabled):hover {
+      background: #ddd;
+      color: var(--black);
+      border-color: var(--black);
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-family: 'Russo One', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background: Snus Empire logo watermark as SVG -->
+<svg class="bg-logo" viewBox="0 0 500 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Empire State Building silhouette -->
+  <rect x="247" y="0" width="6" height="70" fill="#111"/>
+  <rect x="242" y="70" width="16" height="18" fill="#111"/>
+  <rect x="232" y="88" width="36" height="10" fill="#111"/>
+  <rect x="225" y="98" width="50" height="50" fill="#111"/>
+  <rect x="218" y="148" width="64" height="8" fill="#111"/>
+  <rect x="208" y="156" width="84" height="60" fill="#111"/>
+  <rect x="200" y="216" width="100" height="8" fill="#111"/>
+  <rect x="190" y="224" width="120" height="80" fill="#111"/>
+  <!-- windows -->
+  <rect x="197" y="232" width="9" height="12" fill="#ede0c4"/>
+  <rect x="212" y="232" width="9" height="12" fill="#ede0c4"/>
+  <rect x="227" y="232" width="9" height="12" fill="#ede0c4"/>
+  <rect x="242" y="232" width="9" height="12" fill="#ede0c4"/>
+  <rect x="257" y="232" width="9" height="12" fill="#ede0c4"/>
+  <rect x="272" y="232" width="9" height="12" fill="#ede0c4"/>
+  <rect x="287" y="232" width="9" height="12" fill="#ede0c4"/>
+  <rect x="197" y="250" width="9" height="12" fill="#ede0c4"/>
+  <rect x="212" y="250" width="9" height="12" fill="#ede0c4"/>
+  <rect x="227" y="250" width="9" height="12" fill="#ede0c4"/>
+  <rect x="242" y="250" width="9" height="12" fill="#ede0c4"/>
+  <rect x="257" y="250" width="9" height="12" fill="#ede0c4"/>
+  <rect x="272" y="250" width="9" height="12" fill="#ede0c4"/>
+  <rect x="287" y="250" width="9" height="12" fill="#ede0c4"/>
+  <rect x="180" y="304" width="140" height="8" fill="#111"/>
+  <rect x="150" y="312" width="200" height="120" fill="#111"/>
+  <!-- windows lower -->
+  <rect x="157" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="174" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="191" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="208" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="225" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="242" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="259" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="276" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="293" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="310" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="327" y="320" width="11" height="14" fill="#ede0c4"/>
+  <rect x="157" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="174" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="191" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="208" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="225" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="242" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="259" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="276" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="293" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="310" y="342" width="11" height="14" fill="#ede0c4"/>
+  <rect x="327" y="342" width="11" height="14" fill="#ede0c4"/>
+  <!-- base -->
+  <rect x="80" y="432" width="340" height="88" fill="#111"/>
+  <rect x="80" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="100" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="120" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="140" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="160" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="180" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="200" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="220" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="240" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="260" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="280" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="300" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="320" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="340" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="360" y="438" width="13" height="16" fill="#ede0c4"/>
+  <rect x="380" y="438" width="13" height="16" fill="#ede0c4"/>
+  <!-- SNUS EMPIRE text -->
+  <text x="250" y="510" font-family="serif" font-weight="900" font-size="44" fill="#111" text-anchor="middle" letter-spacing="2">SNUS EMPIRE</text>
+</svg>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="brand-tag">⚡ Snus Empire ⚡</div>
+    <h1>
+      КАКОЙ
+      <span>ТЫ СНЮС?</span>
+    </h1>
+    <p class="header-sub">8 вопросов · найди свою банку</p>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz">
+    <div class="progress-wrap">
+      <div class="question-counter" id="counter">Вопрос 1 из 8</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="question-text" id="question"></div>
+      <div class="options" id="options"></div>
+      <button class="btn" id="next-btn" disabled>Далее</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="result" class="result">
+    <div class="result-header">
+      <div class="result-label">Твой результат</div>
+      <div class="result-headline">Это твой снюс:</div>
+    </div>
+    <div class="card">
+      <div class="result-can-wrap">
+        <img class="result-can-img" id="r-img" src="" alt="snus can">
+        <div class="strength-badge" id="r-strength"></div>
+      </div>
+      <div class="result-product-name" id="r-name"></div>
+      <div class="result-flavor" id="r-flavor"></div>
+      <hr class="result-divider">
+      <div class="result-desc" id="r-desc"></div>
+      <div class="result-tags" id="r-tags"></div>
+      <a class="result-cta" href="https://snusempire.club" target="_blank" rel="noopener">Найти в магазине → snusempire.club</a>
+      <button class="btn restart-btn" onclick="restart()">↺ Пройти заново</button>
+    </div>
+  </div>
+
+  <div class="footer">© Snus Empire · snusempire.club</div>
+</div>
+
+<script>
+// ===== 10 PRODUCTS =====
+const products = {
+  loop_cola: {
+    name: "LOOP COLA",
+    flavor: "Никотиновые пластинки · Кола · 12 мг",
+    strength: "12 мг",
+    img: "https://static.insales-cdn.com/r/HfQpiddjXEs/rs:fit:1000:0:1/q:100/plain/images/products/1/1705/2450917033/%D0%BA%D0%BE%D0%BB%D0%B0.webp@webp",
+    desc: "Ты выбираешь комфорт, а не крайности. LOOP Cola — это лёгкий формат для тех, кто ценит удовольствие без перегрузки. Сладкий, знакомый вкус колы и мягкое никотиновое ощущение. Никаких экспериментов — только проверенный вайб.",
+    tags: ["Новичок", "Лёгкий", "Пластинки", "Кола"],
+  },
+  loop_apple: {
+    name: "LOOP GREEN APPLE",
+    flavor: "Никотиновые пластинки · Зелёное яблоко · 12 мг",
+    strength: "12 мг",
+    img: "https://static.insales-cdn.com/r/sI3-gPyu1ag/rs:fit:1000:0:1/q:100/plain/images/products/1/3625/2450910761/image-01-03-23-12-56-4.webp@webp",
+    desc: "Свежий и лёгкий — как ты сам. LOOP Green Apple дарит чистый фруктовый вкус и деликатное действие. Ты не гонишься за рекордами, тебе важен кайф от процесса. Современный формат пластинок — дискретно и стильно.",
+    tags: ["Мягкий", "Фруктовый", "Пластинки", "Свежесть"],
+  },
+  arqa_orange: {
+    name: "ARQA ORANGE FRESH",
+    flavor: "Снюс · Апельсиновый фреш · 70 мг",
+    strength: "70 мг",
+    img: "https://static.insales-cdn.com/r/ORS68lz6X9A/rs:fit:1000:0:1/q:100/plain/images/products/1/1551/986416655/photo_2021-12-19_12-59-10.jpg@jpg",
+    desc: "Ты — баланс между кайфом и контролем. ARQA Orange Fresh — средний уровень крепости с ярким цитрусовым характером. Подходит для тех, кто уже в теме, но не хочет сносить башку. Slim-формат, удобно и освежает.",
+    tags: ["Средний", "Цитрус", "Активный", "ARQA"],
+  },
+  iceberg_peach: {
+    name: "ICEBERG ARASAKA",
+    flavor: "Снюс · Персик · 100 мг",
+    strength: "100 мг",
+    img: "https://static.insales-cdn.com/r/BMsxJCB01qI/rs:fit:1000:0:1/q:100/plain/images/products/1/1153/1096254593/large_%D0%9A%D0%BE%D0%BF%D0%B8%D1%8F_%D0%9A%D0%BE%D0%BF%D0%B8%D1%8F_ARASAKA.jpg@jpg",
+    desc: "Ты знаешь, что делаешь, и берёшь серьёзные вещи. ICEBERG ARASAKA — Extra Strong с неожиданно сладким персиковым вкусом. Удар есть, вкус тоже. Для тех, кто хочет всё и сразу.",
+    tags: ["Сильный", "Персик", "Extra Strong", "ICEBERG"],
+  },
+  arqa_navi: {
+    name: "ARQA CS:GO NAVI",
+    flavor: "Снюс · Манго, маракуйя · 120 мг",
+    strength: "120 мг",
+    img: "https://static.insales-cdn.com/r/By0bvHFLXis/rs:fit:1000:0:1/q:100/plain/images/products/1/2897/1019718481/photo_8_2023-08-22_13-37-39.jpg@jpg",
+    desc: "Геймер по духу, эстет по вкусу. ARQA CS:GO NAVI — коллаборация с легендарной командой и вкусом тропического манго с маракуйей. Крепкий, яркий, лимитированный. Ты играешь по-крупному.",
+    tags: ["Сильный", "Тропик", "Геймер", "ARQA x NAVI"],
+  },
+  kasta_apple: {
+    name: "KASTA PHOBIA APPLE",
+    flavor: "Снюс · Яблоко · 125 мг",
+    strength: "125 мг",
+    img: "https://static.insales-cdn.com/r/mPSZ7t1PxF0/rs:fit:1000:0:1/q:100/plain/images/products/1/2945/1606790017/large_2024-04-28_17.01.33.jpg@jpg",
+    desc: "Ты не признаёшь компромиссов. KASTA PHOBIA — линейка сверхкрепкого снюса для тех, кто идёт до конца. Яблочный вкус обманчиво мягкий, но 125 мг говорят сами за себя. Экстремальные ощущения — твой формат.",
+    tags: ["Очень сильный", "Яблоко", "Экстрим", "KASTA"],
+  },
+  iceberg_grape: {
+    name: "ICEBERG LIMITED GRAPE GUM",
+    flavor: "Снюс · Виноградная жвачка · 130 мг",
+    strength: "130 мг",
+    img: "https://static.insales-cdn.com/r/mKP1KGdi_ho/rs:fit:1000:0:1/q:100/plain/images/products/1/3233/2508106913/%D0%9A%D0%BE%D0%BF%D0%B8%D1%8F_limited_grape.png@png",
+    desc: "Эксклюзив для тех, кто умеет ценить редкое. ICEBERG LIMITED — лимитированная серия с интенсивным никотином и вкусом виноградной жвачки. Ты не берёшь что попало — только особенное и не для всех.",
+    tags: ["Очень сильный", "Лимитка", "Виноград", "ICEBERG"],
+  },
+  randm_blood: {
+    name: "RANDM BY FAFF BLOOD",
+    flavor: "Снюс · Гранат · 150 мг",
+    strength: "150 мг",
+    img: "https://static.insales-cdn.com/r/tGHZBZS-xg4/rs:fit:1000:0:1/q:100/plain/images/products/1/385/1263722881/%D0%B3%D1%80%D0%B0%D0%BD%D0%B0%D1%82.webp@webp",
+    desc: "Дерзкий, насыщенный, без тормозов. RANDM BY FAFF BLOOD — 150 мг и вкус граната, который хлещет как удар. Ты не боишься интенсивности и любишь когда всё происходит сразу. Blood — это стиль жизни.",
+    tags: ["Экстрим", "Гранат", "Дерзкий", "RANDM"],
+  },
+  shok_mint: {
+    name: "ШОК БАБЛ-БОСС",
+    flavor: "Снюс · Жвачка · 150 мг",
+    strength: "150 мг",
+    img: "https://static.insales-cdn.com/r/DMi4PQDaJSU/rs:fit:1000:0:1/q:100/plain/images/products/1/6432/1012218144/%D0%B1%D0%B0%D0%B1%D0%BB%D0%B1%D0%BE%D1%81%D1%81.webp@webp",
+    desc: "Ты берёшь от жизни по максимуму и не оглядываешься. ШОК БАБЛ-БОСС — 150 мг, slim-формат, вкус жвачки, которая бьёт как кулак. Рекомендуется только опытным. Ты уже знаешь, что это твоё.",
+    tags: ["Очень крепкий", "Жвачка", "Безбашенный", "ШОК"],
+  },
+  storm_lemon: {
+    name: "STORM BY ШОК",
+    flavor: "Снюс · Лемонграсс, мята · 220 мг",
+    strength: "220 мг",
+    img: "https://static.insales-cdn.com/r/xTeZYe3A4p4/rs:fit:1000:0:1/q:100/plain/images/products/1/6777/2436070009/%D0%BB%D0%B5%D0%BC%D0%BE%D0%BD%D0%B3%D1%80%D0%B0%D1%81_%D0%BC%D1%8F%D1%82%D0%B0.png@png",
+    desc: "Абсолютный рекорд крепости в мире снюса — 220 мг. Ты — легенда. STORM BY ШОК создан для людей, которых невозможно впечатлить обычным. Лемонграсс и мята, эффект за 30 секунд. Это не снюс — это шторм.",
+    tags: ["Рекорд", "220 мг", "Легенда", "STORM"],
+  },
+};
+
+// ===== QUESTIONS =====
+const questions = [
+  {
+    text: "Как ты обычно начинаешь своё утро?",
+    options: [
+      { text: "Крепкий кофе и сразу в работу", scores: { arqa_orange: 2, iceberg_peach: 1 } },
+      { text: "Лежу лишние полчаса, потом нехотя встаю", scores: { loop_cola: 2, loop_apple: 1 } },
+      { text: "Встаю поздно — я сова, утро не моё", scores: { shok_mint: 2, storm_lemon: 1 } },
+      { text: "Спортзал, душ, готов к делам", scores: { arqa_navi: 2, kasta_apple: 1 } },
+    ]
+  },
+  {
+    text: "Что ты выберешь на вечер пятницы?",
+    options: [
+      { text: "Диван, сериал, никаких людей", scores: { loop_cola: 2, loop_apple: 2 } },
+      { text: "Тусовка с друзьями или клуб", scores: { randm_blood: 2, shok_mint: 1 } },
+      { text: "Гейминг — онлайн-сессия до утра", scores: { arqa_navi: 3, iceberg_grape: 1 } },
+      { text: "Прогулка в ночном городе в одиночестве", scores: { storm_lemon: 2, kasta_apple: 1 } },
+    ]
+  },
+  {
+    text: "Как ты реагируешь на стресс?",
+    options: [
+      { text: "Взрываюсь, потом быстро остываю", scores: { shok_mint: 2, randm_blood: 1 } },
+      { text: "Собираюсь и решаю проблему спокойно", scores: { arqa_orange: 2, iceberg_peach: 1 } },
+      { text: "Жду пока само пройдёт", scores: { loop_cola: 2, loop_apple: 1 } },
+      { text: "Ухожу в себя и долго перевариваю", scores: { storm_lemon: 2, iceberg_grape: 1 } },
+    ]
+  },
+  {
+    text: "Опиши свой стиль в одежде:",
+    options: [
+      { text: "Всё чёрное, минимализм", scores: { storm_lemon: 2, kasta_apple: 1 } },
+      { text: "Удобно и функционально, без лишнего", scores: { loop_apple: 2, arqa_orange: 1 } },
+      { text: "Яркое, заметное, с деталями", scores: { randm_blood: 2, arqa_navi: 1 } },
+      { text: "Уличный стиль, оверсайз, кепки", scores: { shok_mint: 2, iceberg_grape: 1 } },
+    ]
+  },
+  {
+    text: "Что из этого лучше описывает тебя?",
+    options: [
+      { text: "Резкий, прямой, без лишних слов", scores: { kasta_apple: 2, shok_mint: 1 } },
+      { text: "Спокойный, всегда нахожу решение", scores: { arqa_orange: 2, loop_apple: 1 } },
+      { text: "Добродушный, все любят со мной общаться", scores: { loop_cola: 2, loop_apple: 1 } },
+      { text: "Загадочный — меня сложно понять", scores: { storm_lemon: 2, iceberg_grape: 1 } },
+    ]
+  },
+  {
+    text: "Какую музыку слушаешь чаще всего?",
+    options: [
+      { text: "Рэп, трэп, хип-хоп", scores: { randm_blood: 2, shok_mint: 1 } },
+      { text: "Электронная, техно, drum & bass", scores: { storm_lemon: 2, arqa_navi: 1 } },
+      { text: "Лоуфай, R&B, что-то приятное", scores: { loop_cola: 2, loop_apple: 1 } },
+      { text: "Рок, металл, всё с энергией", scores: { kasta_apple: 2, iceberg_peach: 1 } },
+    ]
+  },
+  {
+    text: "Какой вкус тебе ближе?",
+    options: [
+      { text: "Мята, холод, свежесть", scores: { shok_mint: 2, storm_lemon: 2 } },
+      { text: "Фрукты и ягоды — манго, гранат, персик", scores: { randm_blood: 1, arqa_navi: 1, iceberg_peach: 1, arqa_orange: 1 } },
+      { text: "Что-то сладкое — жвачка, кола, яблоко", scores: { loop_cola: 2, iceberg_grape: 1, kasta_apple: 1 } },
+      { text: "Вкус не важен — главное крепость", scores: { storm_lemon: 1, shok_mint: 1, kasta_apple: 1, randm_blood: 1 } },
+    ]
+  },
+  {
+    text: "Выбери свою крепость:",
+    options: [
+      { text: "Лёгкая — комфортно и без удара", scores: { loop_cola: 3, loop_apple: 3 } },
+      { text: "Средняя — чувствуется, но без фанатизма", scores: { arqa_orange: 3, iceberg_peach: 1 } },
+      { text: "Сильная — уважаю хороший эффект", scores: { iceberg_peach: 2, arqa_navi: 2, kasta_apple: 1, iceberg_grape: 1 } },
+      { text: "Экстремальная — чем больше, тем лучше", scores: { randm_blood: 2, shok_mint: 2, storm_lemon: 3, kasta_apple: 1 } },
+    ]
+  },
+];
+
+let current = 0;
+let scores = {};
+Object.keys(products).forEach(k => scores[k] = 0);
+let selected = null;
+
+function render() {
+  const q = questions[current];
+  document.getElementById('question').textContent = q.text;
+  document.getElementById('counter').textContent = `Вопрос ${current + 1} из ${questions.length}`;
+  document.getElementById('progress').style.width = `${(current / questions.length) * 100}%`;
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(i);
+    optionsEl.appendChild(btn);
+  });
+
+  selected = null;
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = current === questions.length - 1 ? 'Узнать результат' : 'Далее';
+}
+
+function selectOption(i) {
+  selected = i;
+  document.querySelectorAll('.option').forEach((el, idx) => {
+    el.classList.toggle('selected', idx === i);
+  });
+  document.getElementById('next-btn').disabled = false;
+}
+
+document.getElementById('next-btn').onclick = () => {
+  if (selected === null) return;
+  const s = questions[current].options[selected].scores;
+  for (const [k, v] of Object.entries(s)) {
+    if (scores[k] !== undefined) scores[k] += v;
+  }
+  current++;
+  if (current < questions.length) {
+    render();
+  } else {
+    showResult();
+  }
+};
+
+function showResult() {
+  const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  const p = products[winner];
+
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+
+  document.getElementById('r-img').src = p.img;
+  document.getElementById('r-img').alt = p.name;
+  document.getElementById('r-strength').textContent = p.strength;
+  document.getElementById('r-name').textContent = p.name;
+  document.getElementById('r-flavor').textContent = p.flavor;
+  document.getElementById('r-desc').textContent = p.desc;
+
+  const tagsEl = document.getElementById('r-tags');
+  tagsEl.innerHTML = '';
+  p.tags.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'tag';
+    span.textContent = t;
+    tagsEl.appendChild(span);
+  });
+}
+
+function restart() {
+  current = 0;
+  Object.keys(products).forEach(k => scores[k] = 0);
+  selected = null;
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
